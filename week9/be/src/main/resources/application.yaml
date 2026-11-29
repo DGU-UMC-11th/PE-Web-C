@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: "umc-study"
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 로컬(IntelliJ)에서는 지금처럼 DB_URL 하나만 넣으면 그대로 동작해요.
+    # EC2 컨테이너에서는 DB_URL 없이 DB_HOST / DB_PORT / DB_NAME 만 주면
+    # 아래 기본값 조합으로 URL이 만들어져요. (SSM 파라미터 이름과 맞춰둔 것)
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:book_rental}?characterEncoding=UTF-8&serverTimezone=Asia/Seoul}
+    username: ${DB_USER}
+    # 로컬은 DB_PW, 컨테이너는 DB_PASSWORD 둘 다 받아요.
+    password: ${DB_PW:${DB_PASSWORD}}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # 종료 신호(SIGTERM)를 받으면 "처리 중인 요청을 끝내고" 죽어요.
+  # 이게 없으면 컨테이너를 교체할 때 처리 중이던 요청의 연결이 그냥 끊겨서
+  # 무중단 배포인데도 실패 요청이 남습니다. (워크북 4.1 "timeout이 남음" 항목)
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  # 로컬은 8080 그대로. 컨테이너에서 PORT를 주면 그 포트로 떠요.
+  port: ${PORT:8080}
+  shutdown: graceful
+
+jwt:
+  secret: ${JWT_SECRET}                        # 서명에 쓸 비밀키. 코드에 직접 쓰지 않아요 (최소 32자)
+  access-expiration: ${JWT_ACCESS_EXPIRATION}  # 토큰 유효시간(초)
