@@ -33,6 +33,7 @@ export class FavoriteService {
     const existing = await this.favoriteRepository.findOne({
       where: { member: { memberId }, movieId: dto.movieId },
     });
+
     if (existing) {
       throw new ApiException(
         HttpStatus.CONFLICT,
@@ -40,7 +41,6 @@ export class FavoriteService {
         '이미 이 영화를 즐겨찾기하셨습니다.',
       );
     }
-
     const saved = await this.favoriteRepository.save(
       this.favoriteRepository.create({ member, movieId: dto.movieId }),
     );
