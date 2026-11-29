@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 
 import type { MovieListItem } from "../../types/movie-list-item";
 import { cn } from "../../utils/cn";
@@ -14,10 +14,7 @@ function MovieCard({ movie, isBookmarked, onToggleBookmark }: MovieCardProps) {
     <article className="flex min-w-0 flex-col gap-1">
       <div className="relative aspect-[241.6/274] w-full overflow-hidden rounded-[10px] bg-[#e3e6eb]">
         <Link
-          to="/movies/$movieId"
-          params={{
-            movieId: String(movie.id),
-          }}
+          href={`/movies/${movie.id}`}
           className="block h-full w-full"
         >
           {movie.posterUrl ? (
