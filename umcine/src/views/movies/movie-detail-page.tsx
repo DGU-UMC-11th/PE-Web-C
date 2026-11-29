@@ -1,4 +1,7 @@
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { HTTPError } from "ky";
@@ -40,14 +43,12 @@ function formatRuntime(runtime: number | null) {
 }
 
 export function MovieDetailPage() {
-  const { movieId } = useParams({
-    from: "/movies/$movieId",
-  });
+  const { movieId } = useParams<{ movieId: string }>();
 
   const parsedMovieId = Number(movieId);
   const isValidMovieId = Number.isInteger(parsedMovieId) && parsedMovieId > 0;
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const accessToken = useAuthStore((state) => state.accessToken);
 
@@ -126,7 +127,7 @@ export function MovieDetailPage() {
 
   function handleBookmarkClick() {
     if (!accessToken) {
-      void navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
 
@@ -183,7 +184,7 @@ export function MovieDetailPage() {
   function handleSaveRating() {
     if (!accessToken) {
       alert("로그인이 필요한 기능이에요.");
-      void navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
 
@@ -324,7 +325,7 @@ export function MovieDetailPage() {
 
         <div className="relative z-10 mx-auto box-border flex h-full w-full max-w-[1440px] flex-col justify-between px-20 py-6 max-[768px]:px-5">
           <Link
-            to="/"
+            href="/"
             className="flex self-start items-center gap-1 text-[13px] font-bold leading-none text-white no-underline"
           >
             <span className="text-[24px] leading-none">←</span>
