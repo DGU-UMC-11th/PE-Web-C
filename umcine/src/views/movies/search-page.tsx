@@ -1,4 +1,7 @@
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { useEffect, useState, type SubmitEvent } from "react";
 
@@ -22,18 +25,21 @@ interface SearchResultState {
 }
 
 export function SearchPage() {
-  const { query, page: searchPage } = useSearch({
-    from: "/search",
-  });
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const navigate = useNavigate({
-    from: "/search",
-  });
+  const query = searchParams.get("query") ?? "";
+  const rawPage = Number(searchParams.get("page") ?? "1");
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0
+    ? rawPage
+    : 1;
+  const normalizedQuery = query.trim();
 
-  const page = searchPage ?? 1;
-  const normalizedQuery = query?.trim() ?? "";
+  const [searchText, setSearchText] = useState(query);
 
-  const [searchText, setSearchText] = useState(query ?? "");
+  useEffect(() => {
+    setSearchText(query);
+  }, [query]);
   const [retryCount, setRetryCount] = useState(0);
 
   const [searchResult, setSearchResult] = useState<SearchResultState>({
@@ -61,7 +67,7 @@ export function SearchPage() {
 
   function handleToggleBookmark(movieId: number) {
     if (!accessToken) {
-      void navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
 
@@ -147,14 +153,11 @@ export function SearchPage() {
 
     const nextQuery = searchText.trim();
 
-    void navigate({
-      search: nextQuery
-        ? {
-            query: nextQuery,
-            page: 1,
-          }
-        : {},
-    });
+    router.push(
+      nextQuery
+        ? `/search?query=${encodeURIComponent(nextQuery)}&page=1`
+        : "/search"
+    );
   }
 
   function handleClear() {
@@ -170,12 +173,9 @@ export function SearchPage() {
       return;
     }
 
-    void navigate({
-      search: {
-        query: normalizedQuery,
-        page: nextPage,
-      },
-    });
+    router.push(
+      `/search?query=${encodeURIComponent(normalizedQuery)}&page=${nextPage}`
+    );
 
     window.scrollTo({
       top: 0,
@@ -277,10 +277,7 @@ export function SearchPage() {
                         className="box-border flex min-h-[240px] gap-[18px] border-b border-[#e3e6eb] py-5 max-[480px]:gap-3"
                       >
                         <Link
-                          to="/movies/$movieId"
-                          params={{
-                            movieId: String(movie.id),
-                          }}
+                          href={`/movies/${movie.id}`}
                           className="h-[190px] w-[126px] shrink-0 overflow-hidden rounded-[10px] bg-[#e3e6eb] max-[480px]:h-[150px] max-[480px]:w-[100px]"
                         >
                           {movie.posterUrl ? (
@@ -321,10 +318,7 @@ export function SearchPage() {
 
                           <div className="mt-auto flex items-center gap-3">
                             <Link
-                              to="/movies/$movieId"
-                              params={{
-                                movieId: String(movie.id),
-                              }}
+                              href={`/movies/${movie.id}`}
                               className="flex items-center gap-1 self-start text-[12px] font-extrabold leading-none text-[#2563eb] no-underline"
                             >
                               상세 보기 →

@@ -1,13 +1,14 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link, useRouterState } from "@tanstack/react-router";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { getMe } from "../../api/members/me";
 import { useAuthStore } from "../../stores/auth-store";
 
 function Header() {
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
+  const pathname = usePathname();
 
   const accessToken = useAuthStore((state) => state.accessToken);
 
@@ -50,7 +51,7 @@ function Header() {
 
         <nav className="flex items-center gap-[30px] max-[768px]:gap-3">
           <Link
-            to="/"
+            href="/"
             className={`${navBase} ${
               isMovieActive ? activeClass : inactiveClass
             }`}
@@ -59,7 +60,7 @@ function Header() {
           </Link>
 
           <Link
-            to="/search"
+            href="/search"
             className={`${navBase} ${
               isSearchActive ? activeClass : inactiveClass
             }`}
@@ -73,7 +74,7 @@ function Header() {
 
       <div className="flex items-center gap-[10px] max-[768px]:gap-2">
         <Link
-          to="/search"
+          href="/search"
           aria-label="검색"
           className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-[#e3e6eb] bg-white max-[768px]:h-9 max-[768px]:w-9"
         >
@@ -85,7 +86,7 @@ function Header() {
         </Link>
 
         {!accessToken ? (
-          <Link to="/login" className={authButtonClass}>
+          <Link href="/login" className={authButtonClass}>
             로그인
           </Link>
         ) : meQuery.isLoading ? (
@@ -95,7 +96,7 @@ function Header() {
             className="h-[42px] w-[100px] animate-pulse rounded-lg bg-gray-200 max-[768px]:h-9 max-[768px]:w-[80px]"
           />
         ) : (
-          <Link to="/my" className={authButtonClass}>
+          <Link href="/my" className={authButtonClass}>
             마이페이지
           </Link>
         )}

@@ -1,5 +1,7 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 
 import { getMe } from "../../api/members/me";
 import { useAuthStore } from "../../stores/auth-store";
@@ -33,7 +35,7 @@ export function MyPage() {
             <p className="text-sm text-[#606774]">로그인이 필요합니다.</p>
 
             <Link
-              to="/login"
+              href="/login"
               className="block w-full rounded-lg bg-[#2563eb] py-3 text-center font-bold text-white"
             >
               로그인하러 가기
@@ -66,7 +68,7 @@ export function MyPage() {
             </div>
 
             <Link
-              to="/my/edit"
+              href="/my/edit"
               className="block w-full rounded-lg bg-[#2563eb] py-3 text-center font-bold text-white"
             >
               내 정보 수정

@@ -1,4 +1,6 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getMovies } from "../../api/movies/get-movies";
@@ -23,12 +25,12 @@ interface MovieListState {
 }
 
 export function MovieListPage() {
-  const { page: searchPage } = useSearch({
-    from: "/",
-  });
-
-  const navigate = useNavigate({ from: "/" });
-  const page = searchPage ?? 1;
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawPage = Number(searchParams.get("page") ?? "1");
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0
+    ? rawPage
+    : 1;
 
   const [retryCount, setRetryCount] = useState(0);
 
@@ -57,7 +59,7 @@ export function MovieListPage() {
 
   function handleToggleBookmark(movieId: number) {
     if (!accessToken) {
-      void navigate({ to: "/login" });
+      router.push("/login");
       return;
     }
 
@@ -85,15 +87,17 @@ export function MovieListPage() {
     });
   }
 
-  const [cardSize, setCardSize] = useState<CardSize>(() => {
+  const [cardSize, setCardSize] = useState<CardSize>("small");
+
+  useEffect(() => {
     try {
-      return localStorage.getItem("umcine-card-size") === "large"
-        ? "large"
-        : "small";
+      if (localStorage.getItem("umcine-card-size") === "large") {
+        setCardSize("large");
+      }
     } catch {
-      return "small";
+      // 저장소를 사용할 수 없으면 기본값 유지
     }
-  });
+  }, []);
 
   const requestKey = `${page}:${retryCount}`;
 
@@ -142,9 +146,7 @@ export function MovieListPage() {
   }
 
   function handlePageChange(nextPage: number) {
-    void navigate({
-      search: nextPage === 1 ? {} : { page: nextPage },
-    });
+    router.push(nextPage === 1 ? "/" : `/?page=${nextPage}`);
 
     window.scrollTo({
       top: 0,

@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
 import { HTTPError } from "ky";
 import { useRef, useState, type FormEvent } from "react";
 
@@ -420,7 +422,7 @@ export function SignupPage() {
               </p>
 
               <Link
-                to="/login"
+                href="/login"
                 className="mt-2 inline-block text-sm font-bold text-[#2563eb]"
               >
                 로그인하러 가기
@@ -443,7 +445,7 @@ export function SignupPage() {
 
         <p className="mt-6 text-center text-sm text-[#606774]">
           이미 계정이 있으신가요?{" "}
-          <Link to="/login" className="font-bold text-[#2563eb]">
+          <Link href="/login" className="font-bold text-[#2563eb]">
             로그인
           </Link>
         </p>

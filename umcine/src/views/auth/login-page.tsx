@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 
 import { useLoginMutation } from "../../hooks/use-login-mutation";
 
@@ -87,7 +89,7 @@ export function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-[#606774]">
           아직 계정이 없으신가요?{" "}
-          <Link to="/signup" className="font-bold text-[#2563eb]">
+          <Link href="/signup" className="font-bold text-[#2563eb]">
             회원가입
           </Link>
         </p>

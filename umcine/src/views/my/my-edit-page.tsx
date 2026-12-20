@@ -1,5 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { getMe } from "../../api/members/me";
@@ -7,7 +10,7 @@ import { useUpdateMeMutation } from "../../hooks/use-update-me-mutation";
 import { useAuthStore } from "../../stores/auth-store";
 
 export function MyEditPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const accessToken = useAuthStore((state) => state.accessToken);
   const updateMeMutation = useUpdateMeMutation();
@@ -48,7 +51,7 @@ export function MyEditPage() {
       { nickname: nicknameValue },
       {
         onSuccess: () => {
-          navigate({ to: "/my" });
+          router.push("/my");
         },
       },
     );
@@ -135,7 +138,7 @@ export function MyEditPage() {
           </button>
 
           <Link
-            to="/my"
+            href="/my"
             className="block w-full rounded-lg border border-[#d5dae2] py-3 text-center font-bold text-[#606774]"
           >
             취소
